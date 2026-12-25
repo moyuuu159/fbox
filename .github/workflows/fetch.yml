@@ -1,0 +1,134 @@
+name: fetch-fanbox-post
+
+on:
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: "fanbox post id"
+        required: false
+        default: "11528685"
+      creator:
+        description: "fanbox creator id (子域名的部分)"
+        required: false
+        default: "shangyang778"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    env:
+      POST_ID: ${{ inputs.post_id }}
+      CREATOR: ${{ inputs.creator }}
+      UA: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+      TAG: "fanbox-${{ inputs.post_id }}"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 探测接口（把状态码和响应头都打出来）
+        run: |
+          mkdir -p out
+          {
+            echo "time: $(date -u)"
+            echo "runner ip: $(curl -s -m 10 https://api.ipify.org || echo unknown)"
+            echo "== api.fanbox.cc handshake"
+          } > out/status.txt
+          curl -sS -m 40 -D out/head_api.txt \
+            -H "Referer: https://$CREATOR.fanbox.cc/" \
+            -H "Origin: https://$CREATOR.fanbox.cc" \
+            -H "Accept: application/json" \
+            -H "User-Agent: $UA" \
+            -w 'HTTP=%{http_code}\n' \
+            "https://api.fanbox.cc/post.info?postId=$POST_ID" \
+            -o out/post.json >> out/status.txt 2>&1 || true
+          echo "---- head ----" >> out/status.txt
+          head -c 500 out/head_api.txt >> out/status.txt
+          echo "" >> out/status.txt
+          echo "---- body(前 400 字) ----" >> out/status.txt
+          head -c 400 out/post.json >> out/status.txt || true
+          cat out/status.txt
+
+      - name: 下载附件与正文
+        run: |
+          python3 - <<'PY'
+          import json, os, shutil, urllib.request, urllib.parse, sys
+
+          UA = os.environ["UA"]
+          REF = "https://%s.fanbox.cc/" % os.environ["CREATOR"]
+          os.makedirs("out", exist_ok=True)
+          log = open("out/status.txt", "a", encoding="utf-8")
+
+          def say(s):
+              print(s); log.write(s + "\n"); log.flush()
+
+          try:
+              data = json.load(open("out/post.json", encoding="utf-8"))
+          except Exception as e:
+              say("post.json 解析失败: %s" % e); sys.exit(0)
+
+          body = data.get("body") or {}
+          say("post title: %s" % (body.get("title") or data.get("title")))
+          say("post type : %s" % (body.get("postType")))
+          text = body.get("text") or ""
+          if text:
+              open("out/post_text.txt", "w", encoding="utf-8").write(text)
+              say("正文已存 post_text.txt (%d 字)" % len(text))
+
+          items = []
+          for i, f in enumerate(body.get("files") or [], 1):
+              name = f.get("name") or f.get("fileName") or ("file_%d" % i)
+              items.append((f.get("url"), name))
+          for i, im in enumerate(body.get("images") or [], 1):
+              u = im.get("originalUrl") or im.get("url")
+              ext = os.path.splitext(urllib.parse.urlparse(u or "").path)[1] or ".jpg"
+              items.append((u, "image_%d%s" % (i, ext)))
+          # 封面
+          cov = body.get("coverImageUrl")
+          if cov:
+              items.append((cov, "cover" + (os.path.splitext(urllib.parse.urlparse(cov).path)[1] or ".jpg")))
+
+          if not items:
+              say("post.json 里没有 files/images（可能接口被拦，见上面的状态码）")
+
+          for url, name in items:
+              if not url:
+                  continue
+              dest = os.path.join("out", urllib.parse.unquote(name))
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": REF})
+                  with urllib.request.urlopen(req, timeout=300) as r, open(dest, "wb") as f:
+                      shutil.copyfileobj(r, f)
+                  say("OK   %s  %.1f MB" % (os.path.basename(dest), os.path.getsize(dest)/1048576))
+              except Exception as e:
+                  say("FAIL %s  %s" % (name, e))
+          log.close()
+          PY
+
+      - name: 打包
+        run: |
+          cd out
+          rm -f ../payload.zip
+          zip -0 -r ../payload.zip . -x 'status.txt' >/dev/null 2>&1 || tar -cf ../payload.tar .
+          ls -lh .. | sed 's/^/  /' >> status.txt || true
+          cat status.txt
+
+      - name: 发布到 Release（不受单文件 100MB 限制）
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$TAG" --title "fanbox $POST_ID" \
+            --notes "auto-fetched by workflow run $GITHUB_RUN_ID" --latest=false || true
+          for f in payload.zip payload.tar out/status.txt out/post.json out/post_text.txt; do
+            [ -f "$f" ] && gh release upload "$TAG" "$f" --clobber || true
+          done
+          gh release view "$TAG" --json assets --jq '.assets[].name' || true
+
+      - name: 把状态写回仓库（方便远程读取）
+        run: |
+          cp out/status.txt ./STATUS.txt || true
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add STATUS.txt || true
+          git commit -m "fetch status for post $POST_ID" || true
+          git push || true
