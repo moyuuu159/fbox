@@ -1,10 +1,10 @@
-time: Fri Dec 25 13:12:20 UTC 2026
-runner ip: 4.150.182.225
-== api.fanbox.cc handshake
+time: Fri Dec 25 13:14:12 UTC 2026
+runner ip: 52.176.140.149
+== api.fanbox.cc
 HTTP=200
 ---- head ----
 HTTP/2 200 
-date: Fri, 25 Dec 2026 13:12:22 GMT
+date: Fri, 25 Dec 2026 13:14:14 GMT
 content-type: application/json; charset=utf-8
 content-length: 1294
 server: cloudflare
@@ -13,12 +13,9 @@ vary: Origin
 access-control-allow-origin: https://shangyang778.fanbox.cc
 access-control-allow-headers: Content-Type, X-CSRF-Token
 access-control-allow-credentials: true
-set-cookie: FANBOXSESSID=49490a43d38181ace337ec307bbd1e4a; expires=Fri, 25 Dec 2026 14:12:21 GMT; Max-Age=3600; path=/;
----- body(前 400 字) ----
-{"body":{"post":{"id":"11528685","title":"\u8c2a\u4ed9\u5f55 \u5e8f\u7ae0(\u5b8c\u6574\u7248\uff09","feeRequired":0,"publishedDatetime":"2026-03-08T00:06:46+09:00","updatedDatetime":"2026-03-08T00:16:06+09:00","tags":[],"isLiked":false,"likeCount":9,"isCommentingRestricted":false,"commentCount":1,"isRestricted":false,"user":{"userId":"100002341","name":"\u67ef\u5357\u7684\u514b\u661f","iconUrl":nupost title: None
-post type : None
-post.json 里没有 files/images（可能接口被拦，见上面的状态码）
-  total 12K
-  -rw-r--r-- 1 runner runner   19 Dec 25 13:12 README.md
-  drwxr-xr-x 2 runner runner 4.0K Dec 25 13:12 out
-  -rw-r--r-- 1 runner runner 2.9K Dec 25 13:12 payload.zip
+set-cookie: FANBOXStitle    : 谪仙录 序章(完整版）
+postType : file
+creator  : shangyang778
+text: 解压后双击应用程序，选择你想安装的文件夹吧！
+OK   序章.zip  79.34 MB expect=83191817 match=True
+OK   cover.jpeg  0.16 MB
