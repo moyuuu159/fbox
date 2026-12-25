@@ -1,21 +1,21 @@
-time: Fri Dec 25 13:14:12 UTC 2026
-runner ip: 52.176.140.149
+time: Fri Dec 25 13:41:28 UTC 2026
+runner ip: 172.169.237.150
 == api.fanbox.cc
 HTTP=200
 ---- head ----
 HTTP/2 200 
-date: Fri, 25 Dec 2026 13:14:14 GMT
+date: Fri, 25 Dec 2026 13:41:30 GMT
 content-type: application/json; charset=utf-8
-content-length: 1294
+content-length: 3313
 server: cloudflare
 content-security-policy: frame-ancestors 'self' https://*.fanbox.cc
 vary: Origin
-access-control-allow-origin: https://shangyang778.fanbox.cc
+access-control-allow-origin: https://rudaoshiqing.fanbox.cc
 access-control-allow-headers: Content-Type, X-CSRF-Token
 access-control-allow-credentials: true
-set-cookie: FANBOXStitle    : 谪仙录 序章(完整版）
+set-cookie: FANBOXStitle    : 做了一个奴兵题材的自走棋demo（v1.0.0）
 postType : file
-creator  : shangyang778
-text: 解压后双击应用程序，选择你想安装的文件夹吧！
-OK   序章.zip  79.34 MB expect=83191817 match=True
-OK   cover.jpeg  0.16 MB
+creator  : rudaoshiqing
+text: 一个自走棋，大概玩法是按q可以召唤奴兵小队，按e则会自动出兵，还可以升级小队在场最大数量，以及升级督战无人机进行督战，增加了一个战役内容（初期测试中，基地有存放各种可以装备测试用的重武器和载具，很强大，相当于作弊），增加两种新的死法，爆头和击中要害（更新了一下，修复了第二关用自动战斗击败boss后无法触发胜利剧情的bug）增加了闯关模式的第二关，增加了蜘蛛巢穴和相应的怪物以及死法。
+OK   战栗防线_桌面版.zip  57.95 MB expect=60761512 match=True
+OK   cover.jpeg  0.09 MB
